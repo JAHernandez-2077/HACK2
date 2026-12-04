@@ -91,6 +91,47 @@
 					</article>
 				</section>
 
+				<section class="wellness-grid" aria-label="Meal ideas and water tracker">
+					<article class="recommendation-panel">
+						<div class="panel-heading">
+							<div>
+								<p class="section-kicker">A LITTLE LIGHTER</p>
+								<h2>Eat this instead</h2>
+							</div>
+							<span class="wellness-icon" aria-hidden="true">✦</span>
+						</div>
+						<div class="recommendation-content" id="recommendation-content" aria-live="polite"></div>
+					</article>
+
+					<article class="water-panel">
+						<div class="panel-heading">
+							<div>
+								<p class="section-kicker">TAKE A BREATH</p>
+								<h2>Water check-in</h2>
+							</div>
+							<span class="water-icon" aria-hidden="true">◉</span>
+						</div>
+						<div class="water-progress-copy">
+							<strong id="water-total">0</strong>
+							<span>of <b id="water-goal-label">64</b> fl oz</span>
+						</div>
+						<div class="water-track" id="water-progress" role="progressbar" aria-label="Water consumed" aria-valuemin="0" aria-valuemax="64" aria-valuenow="0">
+							<span id="water-track-fill"></span>
+						</div>
+						<p class="water-feedback" id="water-feedback" aria-live="polite">Every sip counts. Add a portion to get started.</p>
+						<div class="water-controls">
+							<label class="sr-only" for="water-portion">Water portion size</label>
+							<select class="text-input" id="water-portion">
+								<option value="8">Small glass · 8 fl oz</option>
+								<option value="12">Glass · 12 fl oz</option>
+								<option value="16">Bottle · 16 fl oz</option>
+								<option value="24">Large bottle · 24 fl oz</option>
+							</select>
+							<button class="water-add-button" id="water-add" type="button">Add water <span aria-hidden="true">+</span></button>
+						</div>
+					</article>
+				</section>
+
 				<section class="lower-grid">
 					<div class="food-log-section">
 						<div class="section-header">
@@ -161,6 +202,7 @@
 					<label class="field-group" for="goal-carbs"><span class="field-label"><i class="input-dot carbs-dot"></i> Carbs</span><div class="number-field"><input class="text-input" id="goal-carbs" name="carbs" type="number" min="1" max="1000" step="1" required /><span>g</span></div></label>
 					<label class="field-group" for="goal-fat"><span class="field-label"><i class="input-dot fat-dot"></i> Fat</span><div class="number-field"><input class="text-input" id="goal-fat" name="fat" type="number" min="1" max="1000" step="1" required /><span>g</span></div></label>
 				</div>
+				<label class="field-group goal-field water-goal-field" for="goal-water"><span class="field-label">Water goal</span><div class="number-field"><input class="text-input" id="goal-water" name="water" type="number" min="8" max="500" step="1" required /><span>fl oz</span></div></label>
 				<p class="form-error" id="goals-error" role="alert"></p>
 				<div class="dialog-actions"><button class="cancel-button" type="button" data-close="goals-dialog">Cancel</button><button class="submit-button" type="submit">Save goals <span aria-hidden="true">→</span></button></div>
 			</form>

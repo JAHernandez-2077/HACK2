@@ -1,6 +1,11 @@
 const STORAGE_KEY = "goodmeasure-v1";
-const DEFAULT_GOALS = { calories: 2000, protein: 130, carbs: 220, fat: 65 };
+const DEFAULT_GOALS = { calories: 2000, protein: 130, carbs: 220, fat: 65, water: 64 };
 const MEALS = ["Breakfast", "Lunch", "Snack", "Dinner"];
+const MEAL_SWAPS = [
+	{ from: "Creamy takeout pasta", fromCalories: 780, name: "Lemony chickpea & spinach bowl", calories: 410, protein: 19, carbs: 58, fat: 11, description: "Chickpeas, spinach, cucumber, lemon, and a spoonful of herby yogurt." },
+	{ from: "Cheeseburger and fries", fromCalories: 920, name: "Turkey burger lettuce wraps", calories: 460, protein: 34, carbs: 36, fat: 19, description: "A seasoned turkey patty with crunchy lettuce, tomato, and oven-roasted potatoes." },
+	{ from: "Loaded chicken burrito", fromCalories: 850, name: "Chicken fajita bowl", calories: 480, protein: 38, carbs: 48, fat: 14, description: "Grilled chicken, peppers, black beans, salsa, and a little brown rice." },
+];
 
 const dateKey = (date) => {
 	const year = date.getFullYear();
@@ -20,12 +25,13 @@ function loadState() {
 		if (saved && typeof saved === "object") {
 			const goals = { ...DEFAULT_GOALS, ...(saved.goals || {}) };
 			const days = saved.days && typeof saved.days === "object" ? saved.days : {};
-			return { goals, days };
+			const water = saved.water && typeof saved.water === "object" ? saved.water : {};
+			return { goals, days, water };
 		}
 	} catch (error) {
 		console.warn("Could not load saved nutrition data.", error);
 	}
-	return { goals: { ...DEFAULT_GOALS }, days: {} };
+	return { goals: { ...DEFAULT_GOALS }, days: {}, water: {} };
 }
 
 function saveState() {
@@ -62,6 +68,7 @@ function formatMacro(value) {
 function render() {
 	renderDate();
 	renderTotals();
+	renderWellness();
 	renderFoodLog();
 	renderWeek();
 }
@@ -93,6 +100,52 @@ function renderTotals() {
 		document.querySelector(`#${macro}-goal`).textContent = formatMacro(goal);
 		document.querySelector(`#${macro}-fill`).style.width = `${Math.min(value / goal, 1) * 100}%`;
 	});
+}
+
+function renderWellness() {
+	const dayNumber = selectedDate.getDate();
+	const idea = MEAL_SWAPS[dayNumber % MEAL_SWAPS.length];
+	const recommendation = document.querySelector("#recommendation-content");
+	recommendation.replaceChildren();
+
+	const swap = document.createElement("p");
+	swap.className = "swap-comparison";
+	swap.textContent = `Instead of ${idea.from} · about ${formatNumber(idea.fromCalories)} kcal`;
+	const recipeName = document.createElement("h3");
+	recipeName.className = "recipe-name";
+	recipeName.textContent = idea.name;
+	const description = document.createElement("p");
+	description.className = "recipe-description";
+	description.textContent = idea.description;
+	const details = document.createElement("div");
+	details.className = "recipe-details";
+	const calories = document.createElement("strong");
+	calories.textContent = `~${formatNumber(idea.calories)} kcal`;
+	const savings = document.createElement("span");
+	savings.textContent = `about ${formatNumber(idea.fromCalories - idea.calories)} fewer`;
+	details.append(calories, savings);
+	const logButton = document.createElement("button");
+	logButton.type = "button";
+	logButton.className = "recipe-log-button";
+	logButton.textContent = "Log this idea";
+	logButton.addEventListener("click", () => logRecommendation(idea));
+	recommendation.append(swap, recipeName, description, details, logButton);
+
+	const waterTotal = Number(state.water[dateKey(selectedDate)]) || 0;
+	const waterGoal = Number(state.goals.water) || DEFAULT_GOALS.water;
+	const reachedGoal = waterTotal >= waterGoal;
+	document.querySelector("#water-total").textContent = formatNumber(waterTotal);
+	document.querySelector("#water-goal-label").textContent = formatNumber(waterGoal);
+	document.querySelector("#water-track-fill").style.width = `${Math.min(waterTotal / waterGoal, 1) * 100}%`;
+	const progress = document.querySelector("#water-progress");
+	progress.setAttribute("aria-valuemax", String(waterGoal));
+	progress.setAttribute("aria-valuenow", String(Math.min(waterTotal, waterGoal)));
+	progress.setAttribute("aria-valuetext", `${formatNumber(waterTotal)} of ${formatNumber(waterGoal)} fluid ounces`);
+	const feedback = document.querySelector("#water-feedback");
+	feedback.classList.toggle("is-met", reachedGoal);
+	feedback.textContent = reachedGoal
+		? "👍 Daily water goal reached. Nice work!"
+		: `${formatNumber(waterGoal - waterTotal)} fl oz to go. Every sip counts.`;
 }
 
 function renderFoodLog() {
@@ -193,11 +246,41 @@ function openFoodDialog() {
 
 function openGoalsDialog() {
 	const form = document.querySelector("#goals-form");
-	Object.entries(state.goals).forEach(([key, value]) => {
+	Object.entries({ ...DEFAULT_GOALS, ...state.goals }).forEach(([key, value]) => {
 		form.elements.namedItem(key).value = value;
 	});
 	document.querySelector("#goals-error").textContent = "";
 	document.querySelector("#goals-dialog").showModal();
+}
+
+function logRecommendation(idea) {
+	const key = dateKey(selectedDate);
+	state.days[key] ||= [];
+	state.days[key].push({
+		id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+		name: idea.name,
+		meal: "Dinner",
+		calories: idea.calories,
+		protein: idea.protein,
+		carbs: idea.carbs,
+		fat: idea.fat,
+	});
+	saveState();
+	render();
+	showToast(`${idea.name} added to your log.`);
+}
+
+function addWater() {
+	const portion = Number(document.querySelector("#water-portion").value);
+	if (!Number.isFinite(portion) || portion <= 0) {
+		showToast("Choose a valid water portion.");
+		return;
+	}
+	const key = dateKey(selectedDate);
+	state.water[key] = (Number(state.water[key]) || 0) + portion;
+	saveState();
+	renderWellness();
+	showToast(`${formatNumber(portion)} fl oz of water added.`);
 }
 
 function addFood(event) {
@@ -241,7 +324,7 @@ function saveGoals(event) {
 	const form = event.currentTarget;
 	if (!form.reportValidity()) return;
 	const data = new FormData(form);
-	const goals = Object.fromEntries(["calories", "protein", "carbs", "fat"].map((key) => [key, Number(data.get(key))]));
+	const goals = Object.fromEntries(["calories", "protein", "carbs", "fat", "water"].map((key) => [key, Number(data.get(key))]));
 	if (Object.values(goals).some((value) => !Number.isFinite(value) || value <= 0)) {
 		document.querySelector("#goals-error").textContent = "Each goal needs to be greater than zero.";
 		return;
@@ -265,6 +348,7 @@ document.querySelector("#add-food-open").addEventListener("click", openFoodDialo
 document.querySelector("#empty-add").addEventListener("click", openFoodDialog);
 document.querySelector("#goals-open").addEventListener("click", openGoalsDialog);
 document.querySelector("#goals-edit-link").addEventListener("click", openGoalsDialog);
+document.querySelector("#water-add").addEventListener("click", addWater);
 document.querySelector("#food-form").addEventListener("submit", addFood);
 document.querySelector("#goals-form").addEventListener("submit", saveGoals);
 document.querySelector("#day-previous").addEventListener("click", () => {
