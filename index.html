@@ -1,1 +1,171 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#f3f1f5" />
+		<meta name="description" content="A calm, clear space to track your daily nutrition and build habits that feel good." />
+		<title>HACK 2 | Macro Tracker</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
+		<link rel="stylesheet" href="style.css" />
+		<script src="script.js" defer></script>
+	</head>
+	<body>
+		<div class="app-shell">
+			<header class="topbar">
+				<a class="brand" href="#" aria-label="HACK 2 home">
+					<span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+					<span>HACK 2</span>
+				</a>
+				<div class="topbar-actions">
+					<span class="sync-status"><span class="sync-dot"></span> Saved on this device</span>
+					<button class="avatar-button" id="goals-open" type="button" aria-label="Edit daily goals" title="Edit daily goals">G</button>
+				</div>
+			</header>
+
+			<main>
+				<section class="welcome-row" aria-labelledby="page-title">
+					<div>
+						<p class="eyebrow"><span class="eyebrow-line"></span> YOUR DAILY CHECK-IN</p>
+						<h1 id="page-title">A little more <em>in balance.</em></h1>
+						<p class="welcome-copy">Good food, no guesswork. Keep an eye on what feels good for you.</p>
+					</div>
+					<div class="date-control" aria-label="Choose a day">
+						<button class="date-arrow" id="day-previous" type="button" aria-label="Previous day">‹</button>
+						<button class="date-label" id="date-label" type="button" aria-label="Return to today"></button>
+						<button class="date-arrow" id="day-next" type="button" aria-label="Next day">›</button>
+					</div>
+				</section>
+
+				<section class="overview-grid" aria-label="Daily nutrition overview">
+					<article class="calorie-panel">
+						<div class="panel-heading">
+							<div>
+								<p class="section-kicker">ENERGY</p>
+								<h2>Calories</h2>
+							</div>
+							<span class="sun-mark" aria-hidden="true">✳</span>
+						</div>
+						<div class="calorie-content">
+							<div class="calorie-ring" id="calorie-ring" role="img" aria-label="Calories consumed compared with daily goal">
+								<div class="ring-inner">
+									<span class="ring-caption">EATEN</span>
+									<strong id="calories-eaten">0</strong>
+									<span class="ring-unit">kcal</span>
+								</div>
+							</div>
+							<div class="calorie-details">
+								<div class="remaining-number"><strong id="calories-remaining">2,000</strong><span>left today</span></div>
+								<div class="calorie-track"><span id="calorie-track-fill"></span></div>
+								<div class="goal-caption"><span>Daily goal</span><strong id="calorie-goal-label">2,000 kcal</strong></div>
+								<button class="text-button" id="goals-edit-link" type="button">Adjust your goals <span aria-hidden="true">↗</span></button>
+							</div>
+						</div>
+					</article>
+
+					<article class="macro-panel">
+						<div class="panel-heading macro-heading">
+							<div>
+								<p class="section-kicker">THE BUILDING BLOCKS</p>
+								<h2>Macros</h2>
+							</div>
+							<span class="macro-date-note">TODAY, AT A GLANCE</span>
+						</div>
+						<div class="macro-list" id="macro-list">
+							<div class="macro-row" data-macro="protein">
+								<div class="macro-label"><span class="macro-dot protein-dot"></span><strong>Protein</strong><span class="macro-values"><b id="protein-value">0</b> <i>/</i> <span id="protein-goal">130</span> g</span></div>
+								<div class="macro-track"><span class="protein-fill" id="protein-fill"></span></div>
+							</div>
+							<div class="macro-row" data-macro="carbs">
+								<div class="macro-label"><span class="macro-dot carbs-dot"></span><strong>Carbs</strong><span class="macro-values"><b id="carbs-value">0</b> <i>/</i> <span id="carbs-goal">220</span> g</span></div>
+								<div class="macro-track"><span class="carbs-fill" id="carbs-fill"></span></div>
+							</div>
+							<div class="macro-row" data-macro="fat">
+								<div class="macro-label"><span class="macro-dot fat-dot"></span><strong>Fat</strong><span class="macro-values"><b id="fat-value">0</b> <i>/</i> <span id="fat-goal">65</span> g</span></div>
+								<div class="macro-track"><span class="fat-fill" id="fat-fill"></span></div>
+							</div>
+						</div>
+						<p class="macro-footnote">Your targets are a guide, not a rule.</p>
+					</article>
+				</section>
+
+				<section class="lower-grid">
+					<div class="food-log-section">
+						<div class="section-header">
+							<div>
+								<p class="section-kicker">WHAT YOU'VE HAD</p>
+								<h2>Your food log <span class="log-count" id="log-count">0</span></h2>
+							</div>
+							<button class="add-button" id="add-food-open" type="button"><span aria-hidden="true">+</span> Log food</button>
+						</div>
+						<div class="meal-groups" id="meal-groups" aria-live="polite"></div>
+						<div class="empty-state" id="empty-state">
+							<span class="empty-illustration" aria-hidden="true"><span>✳</span></span>
+							<p class="empty-title">A fresh start.</p>
+							<p class="empty-copy">Your log is clear for now. Add a meal whenever you're ready.</p>
+							<button class="text-button empty-add" id="empty-add" type="button">Add your first food <span aria-hidden="true">→</span></button>
+						</div>
+					</div>
+
+					<aside class="week-panel" aria-labelledby="week-title">
+						<div class="section-header week-header">
+							<div>
+								<p class="section-kicker">YOUR RHYTHM</p>
+								<h2 id="week-title">This week</h2>
+							</div>
+							<span class="week-icon" aria-hidden="true">↗</span>
+						</div>
+						<p class="week-summary" id="week-summary">A few small choices add up.</p>
+						<div class="week-chart" id="week-chart" role="img" aria-label="Calories logged over the last seven days"></div>
+						<div class="chart-legend"><span><i></i> Calories</span><span class="chart-goal-label"><i></i> Daily goal</span></div>
+						<div class="week-insight"><span class="insight-mark" aria-hidden="true">✦</span><p id="week-insight">Start with one meal. The rest can follow.</p></div>
+					</aside>
+				</section>
+			</main>
+
+			<footer class="page-footer"><span>GOODMEASURE</span><span>Small steps, steady days.</span></footer>
+		</div>
+
+		<dialog class="app-dialog" id="food-dialog" aria-labelledby="food-dialog-title">
+			<form class="dialog-form" id="food-form">
+				<div class="dialog-header">
+					<div><p class="section-kicker">ADD TO YOUR DAY</p><h2 id="food-dialog-title">Log a food</h2></div>
+					<button class="close-button" type="button" data-close="food-dialog" aria-label="Close dialog">×</button>
+				</div>
+				<label class="field-label" for="food-name">Food or meal</label>
+				<input class="text-input" id="food-name" name="name" type="text" placeholder="e.g. Avocado toast" maxlength="60" required />
+				<div class="field-row">
+					<div class="field-group"><label class="field-label" for="food-meal">Meal</label><select class="text-input" id="food-meal" name="meal"><option>Breakfast</option><option>Lunch</option><option selected>Snack</option><option>Dinner</option></select></div>
+					<div class="field-group"><label class="field-label" for="food-calories">Calories</label><div class="number-field"><input class="text-input" id="food-calories" name="calories" type="number" min="0" max="10000" step="1" placeholder="0" required /><span>kcal</span></div></div>
+				</div>
+				<p class="field-label macro-input-heading">Macros <span>grams</span></p>
+				<div class="macro-input-grid">
+					<label class="field-group" for="food-protein"><span class="field-label"><i class="input-dot protein-dot"></i> Protein</span><div class="number-field"><input class="text-input" id="food-protein" name="protein" type="number" min="0" max="1000" step="0.1" placeholder="0" required /><span>g</span></div></label>
+					<label class="field-group" for="food-carbs"><span class="field-label"><i class="input-dot carbs-dot"></i> Carbs</span><div class="number-field"><input class="text-input" id="food-carbs" name="carbs" type="number" min="0" max="1000" step="0.1" placeholder="0" required /><span>g</span></div></label>
+					<label class="field-group" for="food-fat"><span class="field-label"><i class="input-dot fat-dot"></i> Fat</span><div class="number-field"><input class="text-input" id="food-fat" name="fat" type="number" min="0" max="1000" step="0.1" placeholder="0" required /><span>g</span></div></label>
+				</div>
+				<p class="form-error" id="food-error" role="alert"></p>
+				<div class="dialog-actions"><button class="cancel-button" type="button" data-close="food-dialog">Cancel</button><button class="submit-button" type="submit">Add to my log <span aria-hidden="true">→</span></button></div>
+			</form>
+		</dialog>
+
+		<dialog class="app-dialog goals-dialog" id="goals-dialog" aria-labelledby="goals-dialog-title">
+			<form class="dialog-form" id="goals-form">
+				<div class="dialog-header"><div><p class="section-kicker">YOUR PERSONAL TARGETS</p><h2 id="goals-dialog-title">Daily goals</h2></div><button class="close-button" type="button" data-close="goals-dialog" aria-label="Close dialog">×</button></div>
+				<p class="dialog-copy">Set targets that work for you. You can change them anytime.</p>
+				<label class="field-group goal-field" for="goal-calories"><span class="field-label">Calories</span><div class="number-field"><input class="text-input" id="goal-calories" name="calories" type="number" min="500" max="10000" step="50" required /><span>kcal</span></div></label>
+				<div class="macro-input-grid goal-macro-grid">
+					<label class="field-group" for="goal-protein"><span class="field-label"><i class="input-dot protein-dot"></i> Protein</span><div class="number-field"><input class="text-input" id="goal-protein" name="protein" type="number" min="1" max="1000" step="1" required /><span>g</span></div></label>
+					<label class="field-group" for="goal-carbs"><span class="field-label"><i class="input-dot carbs-dot"></i> Carbs</span><div class="number-field"><input class="text-input" id="goal-carbs" name="carbs" type="number" min="1" max="1000" step="1" required /><span>g</span></div></label>
+					<label class="field-group" for="goal-fat"><span class="field-label"><i class="input-dot fat-dot"></i> Fat</span><div class="number-field"><input class="text-input" id="goal-fat" name="fat" type="number" min="1" max="1000" step="1" required /><span>g</span></div></label>
+				</div>
+				<p class="form-error" id="goals-error" role="alert"></p>
+				<div class="dialog-actions"><button class="cancel-button" type="button" data-close="goals-dialog">Cancel</button><button class="submit-button" type="submit">Save goals <span aria-hidden="true">→</span></button></div>
+			</form>
+		</dialog>
+		<div class="toast" id="toast" role="status" aria-live="polite"></div>
+	</body>
+</html>
 
